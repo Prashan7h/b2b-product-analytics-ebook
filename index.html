@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2B Product Analytics — Prashanth Shankar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --border: #e8e4df;
+      --text: #1a1714;
+      --muted: #8a8480;
+      --accent: #1a1714;
+      --accent-light: #f0ede8;
+      --sidebar-w: 280px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 100;
+      padding: 2rem 0 3rem;
+    }
+
+    .sidebar-brand {
+      padding: 0 1.75rem 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .sidebar-brand .eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .sidebar-brand h2 {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .sidebar-brand .author {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    nav { flex: 1; padding: 0 1rem; }
+
+    nav a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 5px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav a:hover { background: var(--accent-light); color: var(--text); }
+
+    nav a.active { background: var(--accent-light); color: var(--text); font-weight: 500; }
+
+    nav a .num {
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      min-width: 1.2rem;
+    }
+
+    nav .nav-section {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 1.2rem 0.75rem 0.3rem;
+      font-weight: 500;
+    }
+
+    .sidebar-footer {
+      padding: 1.5rem 1.75rem 0;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .btn-download {
+      display: block;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+
+    .btn-download:hover { opacity: 0.85; }
+
+    /* ── MAIN ── */
+    main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+    }
+
+    /* ── COVER ── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 5rem;
+      background: var(--text);
+      color: #fafaf8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+    }
+
+    .cover .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 2rem;
+    }
+
+    .cover h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.15;
+      max-width: 700px;
+      margin-bottom: 2rem;
+    }
+
+    .cover h1 em {
+      font-style: italic;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .cover .subtitle {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.55);
+      max-width: 500px;
+      line-height: 1.65;
+      margin-bottom: 3rem;
+    }
+
+    .cover .meta {
+      display: flex;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cover .meta-item .label {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 0.2rem;
+    }
+
+    .cover .meta-item .value {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* ── CHAPTERS ── */
+    .chapter {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 5rem 4rem 6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter:last-child { border-bottom: none; }
+
+    .chapter-header {
+      margin-bottom: 3rem;
+    }
+
+    .chapter-num {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .chapter h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .chapter .intro {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.7;
+      border-left: 2px solid var(--border);
+      padding-left: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    /* ── SECTIONS ── */
+    .section { margin: 3rem 0; }
+
+    .section h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin-bottom: 1rem;
+      padding-top: 0.5rem;
+    }
+
+    /* ── PLACEHOLDER ── */
+    .placeholder {
+      background: var(--accent-light);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      margin: 1.5rem 0;
+    }
+
+    .placeholder .ph-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .placeholder p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      background: var(--text);
+      color: #fafaf8;
+      border-radius: 8px;
+      padding: 1.5rem 1.75rem;
+      margin: 2rem 0;
+    }
+
+    .callout .callout-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 0.5rem;
+    }
+
+    .callout p {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.65;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2.5rem 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── PRINT / PDF ── */
+    @media print {
+      .sidebar { display: none; }
+      main { margin-left: 0; }
+
+      .cover {
+        min-height: auto;
+        padding: 4rem;
+        page-break-after: always;
+      }
+
+      .chapter {
+        padding: 3rem 2rem;
+        page-break-before: always;
+      }
+
+      .btn-download { display: none; }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      main { margin-left: 0; }
+      .cover { padding: 3rem 2rem; }
+      .chapter { padding: 3rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="eyebrow">Ebook</div>
+    <h2>B2B Product<br/>Analytics</h2>
+    <div class="author">Prashanth Shankar</div>
+  </div>
+
+  <nav>
+    <a href="#cover" class="active"><span class="num">—</span> Cover</a>
+    <a href="#intro"><span class="num">—</span> Introduction</a>
+
+    <div class="nav-section">Chapters</div>
+    <a href="#ch1"><span class="num">01</span> First Principles</a>
+    <a href="#ch2"><span class="num">02</span> Hiring & Mindset</a>
+    <a href="#ch3"><span class="num">03</span> Infrastructure</a>
+    <a href="#ch4"><span class="num">04</span> Self-Serve & Adoption</a>
+    <a href="#ch5"><span class="num">05</span> Optimisation</a>
+    <a href="#ch6"><span class="num">06</span> Low Data Decisions</a>
+    <a href="#ch7"><span class="num">07</span> Startup Stages</a>
+    <a href="#ch8"><span class="num">08</span> Automation</a>
+    <a href="#ch9"><span class="num">09</span> AI & What's Possible</a>
+    <a href="#ch10"><span class="num">10</span> Everyone is an Analyst</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="btn-download" onclick="window.print()">↓ Download PDF</button>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- COVER -->
+  <section class="cover" id="cover">
+    <div class="eyebrow">B2B Product Analytics</div>
+    <h1>Making better decisions<br/>with <em>data that matters</em></h1>
+    <p class="subtitle">
+      A practical guide to building analytics that actually drives product decisions —
+      from first principles to AI, for B2B teams at every stage.
+    </p>
+    <div class="meta">
+      <div class="meta-item">
+        <div class="label">Author</div>
+        <div class="value">Prashanth Shankar</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Chapters</div>
+        <div class="value">10</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Audience</div>
+        <div class="value">PMs, Founders, Analysts</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRODUCTION -->
+  <section class="chapter" id="intro">
+    <div class="chapter-header">
+      <div class="chapter-num">Introduction</div>
+      <h2>What this is — and what it isn't</h2>
+      <p class="intro">
+        This book is not a list of tools. It is not a dashboard checklist. It is an attempt
+        to think clearly about how B2B companies can use data to make better decisions —
+        starting from the question of what "better" even means.
+      </p>
+    </div>
+
+    <div class="placeholder">
+      <div class="ph-label">Your content goes here</div>
+      <p>Set the stage — who this book is for, what it won't tell you, and how to read it. Share the motivation behind writing it.</p>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">Core premise</div>
+      <p>Analytics in B2B is not a technical problem. It is a thinking problem. The tools are the easy part.</p>
+    </div>
+  </section>
+
+  <!-- CH 1 -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 01</div>
+      <h2>First Principles</h2>
+      <p class="intro">
+        Before picking a tool or writing a query, we need to agree on what we are trying to do.
+        Most analytics failures are not technical — they are philosophical.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>The Philosophy of Using Data</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Truth-seeking and what we can learn from the sciences. The difference between data as evidence and data as decoration.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>What is the Goal of Product Analytics?</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Define what product analytics is actually for in a B2B context — not reporting, but reducing uncertainty in decisions.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>What Success Looks Like</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>How do you know your analytics function is working? Define the outcomes, not the outputs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 2 -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 02</div>
+      <h2>Hiring the Right People & Mindset</h2>
+      <p class="intro">
+        In the end, it's people who make choices. The best investment you can make in your
+        analytics function is hiring someone who thinks well — not just someone who
+        knows SQL.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>What an Analyst Should "Own"</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Responsibility vs. reporting. What does good analyst ownership look like in a B2B product company?</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>The Mindset You're Hiring For</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Intellectual curiosity, comfort with ambiguity, the ability to say "we don't know yet." What to look for in interviews.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 3 -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 03</div>
+      <h2>Infrastructure Foundations</h2>
+      <p class="intro">
+        The stack matters less than you think — until it doesn't. Build for the decisions
+        you need to make today, not the scale you hope to reach in three years.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>Tools & Processes</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Event tracking, data warehouse, BI layer. How to choose and what order to set them up in.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>Common Early Mistakes</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Tracking everything vs. tracking nothing. Schema debt. The dashboard graveyard.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 4 -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 04</div>
+      <h2>Self-Serve & Adoption</h2>
+      <p class="intro">
+        The best analytics infrastructure is useless if only one person uses it.
+        The goal is an organisation where people reach for data instinctively.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>How Internal Teams Become Independent</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Building for self-serve. Training vs. tooling. When to centralise and when to distribute.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>Driving Adoption</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Change management for analytics. Why good tools get ignored. How to embed data into workflows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 5 -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 05</div>
+      <h2>Optimisation</h2>
+      <p class="intro">
+        When you have enough data and enough users, you can stop guessing and start
+        measuring. But only if you understand what you're actually measuring.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>Probability & Statistics for Product Teams</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>The intuitions you need without the maths you don't. Confidence, significance, and why they're often misunderstood.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>A/B Testing in B2B</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Why standard A/B testing is harder in B2B. Account-level contamination. What to do instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 6 -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 06</div>
+      <h2>Decision Making with Low Data</h2>
+      <p class="intro">
+        Most B2B companies will never have enough data to run a clean experiment.
+        This chapter is about making good decisions anyway.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>The Low Data Reality</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Why B2B companies struggle with data volume. Small n, high stakes. What statistical approaches still work.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>Frameworks for Uncertainty</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Bayesian thinking, qualitative + quantitative synthesis, and when to trust your gut.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 7 -->
+  <section class="chapter" id="ch7">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 07</div>
+      <h2>Startup Stages & Depth of Analytics</h2>
+      <p class="intro">
+        What you need at Series A is completely different from what you need at seed.
+        Premature analytics is as dangerous as no analytics.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>What to Track at Each Stage</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Pre-PMF, post-PMF, scaling. The analytics maturity curve for B2B startups.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>When to Invest More Deeply</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Signals that you've outgrown your current setup. When to hire, when to upgrade the stack, when to build a team.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 8 -->
+  <section class="chapter" id="ch8">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 08</div>
+      <h2>Automation</h2>
+      <p class="intro">
+        Speed and rigour are in tension. Automation resolves that tension — but only
+        if you automate the right things.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>Speed vs. Process Balance</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>What to automate first. Pipelines, alerts, reporting. Where human judgement must stay in the loop.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>Avoiding Automation Debt</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Automated pipelines break silently. How to build observable, maintainable automation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 9 -->
+  <section class="chapter" id="ch9">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 09</div>
+      <h2>AI & What's Possible</h2>
+      <p class="intro">
+        AI changes what's achievable for a small analytics team. But it doesn't change
+        what questions are worth asking.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>What AI Actually Changes</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>Natural language to SQL. Anomaly detection. Automated insight generation. What works today vs. what's hype.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>The Analyst in an AI World</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>What AI can't do. The rising value of framing questions well. Why thinking clearly matters more than ever.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CH 10 -->
+  <section class="chapter" id="ch10">
+    <div class="chapter-header">
+      <div class="chapter-num">Chapter 10</div>
+      <h2>Everyone is an Analyst</h2>
+      <p class="intro">
+        The goal is not a great analytics team. The goal is a great analytics
+        <em>culture</em> — where everyone in the company thinks clearly with data.
+      </p>
+    </div>
+
+    <div class="section">
+      <h3>Building Analytical Capability Across Teams</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>How PMs, engineers, and sales people can all become sharper thinkers with data. What training actually works.</p>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <div class="section">
+      <h3>What a Data Culture Actually Looks Like</h3>
+      <div class="placeholder">
+        <div class="ph-label">Your content goes here</div>
+        <p>The signs you've built it. The signs you haven't. How to move from a data-reporting culture to a data-thinking culture.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">Closing thought</div>
+      <p>Data is not the destination. Better decisions are. Analytics is just the clearest path we have.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id], .cover[id]');
+  const navLinks = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
